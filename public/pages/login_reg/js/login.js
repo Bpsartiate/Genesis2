@@ -7,7 +7,7 @@ $(function() {
         return;
       }
       $.ajax({
-        url: 'http://localhost:3000/api/auth/demander-otp',
+        url: 'https://backend-geneis2.onrender.com/api/auth/demander-otp',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify({ email }),

@@ -24,11 +24,12 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ message: 'Nom, email, téléphone et rôle sont requis' });
   }
   try {
-    const utilisateurExistant = await Utilisateur.findOne({ where: { email } });
+    const utilisateurExistant = await Utilisateur.findOne({ email });
     if (utilisateurExistant) {
       return res.status(400).json({ message: 'Email déjà utilisé' });
     }
-    const nouvelUtilisateur = await Utilisateur.create({ nom, email, telephone, role });
+    const nouvelUtilisateur = new Utilisateur({ nom, email, telephone, role });
+    await nouvelUtilisateur.save();
     res.status(201).json({ message: 'Utilisateur enregistré avec succès', utilisateur: nouvelUtilisateur });
   } catch (error) {
     console.error('Erreur lors de l\'inscription:', error);
@@ -39,25 +40,23 @@ router.post('/register', async (req, res) => {
 // Demander OTP: générer et envoyer OTP temporaire par SMS
 router.post('/demander-otp', async (req, res) => {
   const { email } = req.body;
-    if (!email) return res.status(400).json({ message: 'Email est requis' });
-    try {
-        const utilisateur = await Utilisateur.findOne({ where: { email } });
-        if (!utilisateur) {
-            return res.status(404).json({ message: 'Utilisateur non trouvé' });
-        }
-        const otp = genererOTP();
-        const expiration = new Date(Date.now() + 5 * 60 * 1000); // OTP valide 5 minutes
-        //mettre à jour l'utilisateur avec l'otp et son expiration
-        utilisateur.otp = otp;
-        utilisateur.otp_expiration = expiration;
-        await utilisateur.save();
-        //envoyer l'otp par sms
-        envoyerSMS(utilisateur.telephone, `Votre code OTP est: ${otp}`);
-        res.status(200).json({ message: 'OTP envoyé par SMS' });
-    } catch (error) {
-        console.error('Erreur lors de la demande OTP:', error);
-        res.status(500).json({ message: 'Erreur serveur' });
+  if (!email) return res.status(400).json({ message: 'Email est requis' });
+  try {
+    const utilisateur = await Utilisateur.findOne({ email });
+    if (!utilisateur) {
+      return res.status(404).json({ message: 'Utilisateur non trouvé' });
     }
+    const otp = genererOTP();
+    const expiration = new Date(Date.now() + 5 * 60 * 1000); // OTP valide 5 minutes
+    utilisateur.otp = otp;
+    utilisateur.otp_expiration = expiration;
+    await utilisateur.save();
+    envoyerSMS(utilisateur.telephone, `Votre code OTP est: ${otp}`);
+    res.status(200).json({ message: 'OTP envoyé par SMS' });
+  } catch (error) {
+    console.error('Erreur lors de la demande OTP:', error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
 });
 // Route authentification (login) avec OTP + génération JWT
 router.post('/authentifier', async (req, res) => {
@@ -66,7 +65,7 @@ router.post('/authentifier', async (req, res) => {
     return res.status(400).json({ message: 'Email et OTP sont requis' });
   }
   try {
-    const utilisateur = await Utilisateur.findOne({ where: { email } });
+    const utilisateur = await Utilisateur.findOne({ email });
     if (!utilisateur) {
       return res.status(404).json({ message: 'Utilisateur non trouvé' });
     }
@@ -83,7 +82,7 @@ router.post('/authentifier', async (req, res) => {
 
     // Génération JWT token
     const token = jwt.sign(
-      { id: utilisateur.id, email: utilisateur.email },
+      { id: utilisateur._id, email: utilisateur.email },
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );

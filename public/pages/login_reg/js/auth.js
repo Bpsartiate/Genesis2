@@ -66,7 +66,7 @@
       }
       // Send OTP to backend for verification
       $.ajax({
-        url: 'http://localhost:3000/api/auth/authentifier',
+        url: 'https://backend-geneis2.onrender.com/api/auth/authentifier',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify({ email: emailVerified, otp: otpCode }),
@@ -86,7 +86,7 @@
     $('#resendCode').on('click', function(e) {
       e.preventDefault();
       $.ajax({
-        url: 'http://localhost:3000/api/auth/demander-otp',
+        url: 'https://backend-geneis2.onrender.com/api/auth/demander-otp',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify({ email: emailVerified }),

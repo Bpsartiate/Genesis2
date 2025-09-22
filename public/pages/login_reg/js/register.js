@@ -21,7 +21,7 @@ $(function(){
 
       // Send data via AJAX POST to backend
       $.ajax({
-        url: 'http://localhost:3000/api/auth/register',
+        url: 'https://backend-geneis2.onrender.com/api/auth/register',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify({ nom, email, telephone, role }),
